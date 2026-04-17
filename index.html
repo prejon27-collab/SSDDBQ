@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Archive // DECON_01-A</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;700;900&display=swap');
+
+:root{
+    --paper:#e5e1d8;
+    --truth:#7f1d1d;
+}
+
+body{
+    margin:0;
+    background:#0a0a0a;
+    font-family:'Crimson Pro', serif;
+}
+
+/* scanner */
+#scanner{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    position:fixed;
+    pointer-events:none;
+    box-shadow:0 0 0 9999px rgba(0,0,0,.9);
+    z-index:1000;
+}
+
+/* page */
+.dossier{
+    background:var(--paper);
+    min-height:100vh;
+    max-width:850px;
+    margin:auto;
+    padding:80px 60px 200px;
+    position:relative;
+}
+
+/* puzzle */
+.found{color:var(--truth);font-weight:900;}
+.glitch{animation:jitter .12s infinite;cursor:pointer;}
+@keyframes jitter{
+    0%{transform:translate(0)}
+    50%{transform:translate(-1px,1px)}
+    100%{transform:translate(1px,-1px)}
+}
+
+/* shake */
+.locked{animation:shake .3s;}
+@keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-3px)}
+    75%{transform:translateX(3px)}
+}
+
+/* stamp states */
+#stamp{
+    border:3px solid var(--truth);
+    padding:6px 12px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.s0{opacity:0.4;}
+.s1{opacity:0.6;}
+.s2{background:#7f1d1d;color:white;}
+.s3{background:#7f1d1d;color:white;box-shadow:0 0 15px red;}
+
+/* final */
+#final{
+    display:none;
+    color:var(--truth);
+    margin-top:40px;
+}
+
+/* zone */
+#zone{
+    margin-top:30px;
+    cursor:pointer;
+}
+
+#zone.ready{
+    border:1px solid var(--truth);
+    padding:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="scanner"></div>
+
+<div class="dossier">
+
+<header class="flex justify-between mb-10 text-sm">
+<div>
+<p>Archive // 1899</p>
+<div id="stamp" class="s0">CLASSIFIED</div>
+</div>
+
+<div>
+<p>Status: <span id="status">LOCKED</span></p>
+<p>Stage: <span id="stage">0</span></p>
+</div>
+</header>
+
+<div id="content" class="text-xl space-y-10">
+
+<p>
+Send forth the best ye breed<br>
+to serve your captives' <span id="w1">CHILD</span>
+</p>
+
+<p>
+Half <span id="w2" class="glitch">devil and half child</span>
+</p>
+
+<p>
+Watch sloth and <span id="w3">heathen folly</span>
+</p>
+
+<p id="zone">
+Bring all your hopes to nought
+</p>
+
+</div>
+
+<div id="final"></div>
+
+</div>
+
+<script>
+const state = {
+    stage:0,
+    stamp:false
+};
+
+const $ = (id)=>document.getElementById(id);
+
+/* UI */
+function updateUI(){
+    $("stage").textContent = state.stage;
+}
+
+/* scanner */
+window.addEventListener("mousemove",e=>{
+    const s=$("scanner");
+    s.style.left=e.clientX-75+"px";
+    s.style.top=e.clientY-75+"px";
+});
+
+/* shake */
+function shake(el){
+    el.classList.add("locked");
+    setTimeout(()=>el.classList.remove("locked"),300);
+}
+
+/* WORD 1 */
+$("w1").onclick = () => {
+    if(state.stage!==0) return shake($("w1"));
+    $("w1").classList.add("found");
+    state.stage=1;
+    $("status").textContent="DEHUMANIZATION DETECTED";
+    updateUI();
+    updateStamp();
+};
+
+/* WORD 2 */
+$("w2").onmousedown = () => {
+    if(state.stage!==1) return shake($("w2"));
+
+    setTimeout(()=>{
+        $("w2").textContent="BEAST";
+        $("w2").classList.add("found");
+        state.stage=2;
+        $("status").textContent="IDEOLOGY BREACH";
+        updateUI();
+        updateStamp();
+    },900);
+};
+
+/* WORD 3 */
+$("w3").onclick = () => {
+    if(state.stage!==2) return shake($("w3"));
+
+    const ans = prompt("What role defines authority?");
+    if(ans && ans.toLowerCase().includes("master")){
+        $("w3").textContent="MASTER";
+        $("w3").classList.add("found");
+        state.stage=3;
+        $("status").textContent="FINAL READY";
+        $("zone").classList.add("ready");
+        updateUI();
+        updateStamp();
+    }
+};
+
+/* STAMP */
+function updateStamp(){
+    const s=$("stamp");
+
+    if(state.stage===0) s.className="s0";
+    if(state.stage===1) s.className="s1";
+    if(state.stage===2) s.className="s2";
+    if(state.stage>=3) s.className="s3";
+
+    if(state.stage>=3){
+        s.textContent="CLASSIFIED (ECHO)";
+    }
+}
+
+/* STAMP CLICK */
+$("stamp").onclick = () => {
+    if(state.stage<3){
+        shake($("stamp"));
+        $("status").textContent="STAMP INERT";
+        return;
+    }
+
+    state.stamp=true;
+    $("status").textContent="STAMP ARMED";
+};
+
+/* FINAL ZONE */
+$("zone").onclick = () => {
+    if(!state.stamp){
+        shake($("zone"));
+        $("status").textContent="ACCESS DENIED";
+        return;
+    }
+
+    reveal();
+};
+
+/* REVEAL FULL POEM */
+function reveal(){
+    $("content").style.display="none";
+    $("final").style.display="block";
+
+    $("final").innerHTML=`
+    <div class="text-sm mb-6 text-stone-600">
+        <p>Ref: R. Kipling, 1899 Original Manuscript</p>
+        <p>Subject: Deconstruction of narrative 01-A</p>
+        <p>Status: Revised</p>
+    </div>
+
+    <div class="text-xl space-y-4 leading-relaxed">
+
+        <p>‘The White Man’s Burden,’ is a lie they tell<br>
+        While turning peaceful lands to hell</p>
+
+        <p>A man perched upon thrones of polished oak<br>
+        dressed from head to toe in heavy silk;</p>
+
+        <p>To hide their immense greed beneath a righteous cloak<br>
+        They claim their charity to be as pure as milk</p>
+
+        <p>The burden is a mask they wear</p>
+
+        <p>They called the darker nations ‘savage’ and blind<br>
+        While leaving all ordinary human mercy behind</p>
+
+        <p>Condemning the savage through his lips stained with wine<br>
+        Acting as vultures with a line and a chain</p>
+
+        <p>The savages are the ones consumed by greed</p>
+
+        <p>The burden is a mask they wear</p>
+
+        <p>The savage is the one who sits in state<br>
+        And looks upon his brother with deep hate</p>
+
+        <p>The burden is a mask they wear</p>
+
+        <p>He counts dividends and carves the land<br>
+        Completely ignoring the pain his hands dealt</p>
+
+        <p>The African’s weary shoulder, bruised by the White Man’s lie.<br>
+        The burden is a mask they wear</p>
+
+    </div>
+    `;
+}
+
+updateUI();
+updateStamp();
+
+</script>
+
+</body>
+</html>
